@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>MONALISA — AI Companion</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1020;color:#f8fafc;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+    main{width:min(100%,720px);background:#151c30;border:1px solid #303a55;border-radius:22px;padding:24px;box-shadow:0 20px 70px #0006}
+    h1{margin:0;font-size:30px;letter-spacing:.04em}p{color:#aab6ce}.tag{font-size:12px;color:#fca5a5;letter-spacing:.12em}
+    #messages{height:min(52vh,460px);overflow:auto;background:#0d1426;border-radius:14px;padding:14px;margin:20px 0;display:flex;flex-direction:column;gap:12px}
+    .bubble{padding:12px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.5}.user{align-self:flex-end;background:#7f1d1d}.bot{align-self:flex-start;background:#26324b}
+    form{display:flex;gap:10px}input{min-width:0;flex:1;border:1px solid #46516b;background:#0d1426;color:white;padding:14px;border-radius:12px;font:inherit}button{border:0;border-radius:12px;background:#dc2626;color:white;padding:0 20px;font-weight:700;font:inherit}button:disabled{opacity:.5}
+    #status{font-size:13px;min-height:20px;color:#aab6ce}
+  </style>
+</head>
+<body>
+<main>
+  <div class="tag">YOUR AI COMPANION</div>
+  <h1>MONALISA</h1>
+  <p>A calm place to think, ask, and talk.</p>
+  <div id="messages" aria-live="polite"><div class="bubble bot">Hello! I’m MONALISA. Once the backend AI connection is configured, we can chat here.</div></div>
+  <div id="status">Connecting to backend…</div>
+  <form id="chat"><input id="message" maxlength="4000" placeholder="Write a message…" autocomplete="off" required><button id="send">Send</button></form>
+</main>
+<script>
+const box=document.querySelector("#messages"),form=document.querySelector("#chat"),input=document.querySelector("#message"),send=document.querySelector("#send"),status=document.querySelector("#status");
+function bubble(text,who){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight}
+fetch("/api/health").then(r=>r.json()).then(d=>status.textContent=d.aiConfigured?"Backend online — AI binding detected.":"Backend reachable — AI binding still needs setup.").catch(()=>status.textContent="Backend is not connected yet.");
+form.addEventListener("submit",async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;bubble(message,"user");input.value="";send.disabled=true;status.textContent="MONALISA is thinking…";try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message})});const d=await r.json();bubble(d.reply||d.error||"No response received.","bot");status.textContent=d.ok?"Ready.":"Setup needed — see the message above."}catch{bubble("Could not reach the backend. The API connection still needs to be configured.","bot");status.textContent="Backend connection failed."}finally{send.disabled=false;input.focus()}});
+</script>
+</body>
+</html>
