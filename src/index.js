@@ -1,4 +1,4 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 const ALLOWED_ORIGINS = new Set([
   "https://monalisa-c78.pages.dev",
   "https://monalisabd.com",
