@@ -67,7 +67,7 @@ export default {
         return json({ ok: true, reply }, 200, request);
       } catch (error) {
         console.error("MONALISA AI error:", error);
-        return json({ ok: false, error: "AI request failed. Check Workers AI binding and model availability." }, 502, request);
+        return json({ ok: false, error: "AI request failed.", details: String(error?.message || error).slice(0, 500) }, 502, request);
       }
     }
 
