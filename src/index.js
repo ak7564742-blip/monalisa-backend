@@ -1,6 +1,7 @@
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const ALLOWED_ORIGINS = new Set([
   "https://monalisa-c78.pages.dev",
+  "https://monalisa-chat-proxy.monalisa-c78.pages.dev",
   "https://monalisabd.com",
   "https://www.monalisabd.com"
 ]);
