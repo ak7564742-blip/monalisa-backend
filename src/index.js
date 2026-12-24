@@ -38,6 +38,63 @@ export default {
       return json({ ok: true, service: "monalisa-backend", aiConfigured: Boolean(env.AI) }, 200, request);
     }
 
+    if (request.method === "POST" && url.pathname === "/api/telegram/webhook") {
+      if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
+        return json({ ok: false, error: "Telegram Preview secrets are not configured." }, 503, request);
+      }
+      const suppliedSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+      if (suppliedSecret !== env.TELEGRAM_WEBHOOK_SECRET) {
+        return json({ ok: false, error: "Unauthorized." }, 401, request);
+      }
+
+      let update;
+      try {
+        update = await request.json();
+      } catch {
+        return json({ ok: false, error: "Invalid Telegram update JSON." }, 400, request);
+      }
+
+      const incoming = update?.message || update?.edited_message;
+      const chatId = incoming?.chat?.id;
+      const message = typeof incoming?.text === "string" ? incoming.text.trim() : "";
+      if (!chatId || !message) return json({ ok: true, ignored: true }, 200, request);
+
+      let reply;
+      if (message === "/start" || message.startsWith("/start ")) {
+        reply = "হ্যালো! আমি MONALISA। এখানে আমাকে মেসেজ করতে পারো।";
+      } else {
+        try {
+          const result = await env.AI.run(MODEL, {
+            messages: [
+              { role: "system", content: "You are MONALISA, a friendly, helpful AI companion. Reply in the language the user uses. Be honest, warm, concise, and never claim to have performed actions you have not performed." },
+              { role: "user", content: message }
+            ],
+            max_tokens: 700
+          });
+          reply = result?.response || result?.result?.response || "দুঃখিত, এখন উত্তর তৈরি করতে পারছি না।";
+        } catch (error) {
+          console.error("MONALISA Telegram AI error:", error);
+          reply = "দুঃখিত, এই মুহূর্তে উত্তর দিতে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করো।";
+        }
+      }
+
+      try {
+        const telegramResponse = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: reply })
+        });
+        if (!telegramResponse.ok) {
+          console.error("Telegram sendMessage failed:", telegramResponse.status, (await telegramResponse.text()).slice(0, 300));
+          return json({ ok: false, error: "Telegram could not deliver the reply." }, 502, request);
+        }
+        return json({ ok: true }, 200, request);
+      } catch (error) {
+        console.error("Telegram API request failed:", error);
+        return json({ ok: false, error: "Telegram API is unreachable." }, 502, request);
+      }
+    }
+
     if (request.method === "POST" && url.pathname === "/api/chat") {
       if (!env.AI) {
         return json({ ok: false, error: "AI binding is not configured. Please check the Workers AI binding named AI." }, 503, request);
