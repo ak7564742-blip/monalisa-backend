@@ -38,6 +38,10 @@ export default {
       return json({ ok: true, service: "monalisa-backend", aiConfigured: Boolean(env.AI) }, 200, request);
     }
 
+    if (request.method === "GET" && url.pathname === "/api/telegram/health") {
+      return json({ ok: true, telegram: { tokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN), secretConfigured: Boolean(env.TELEGRAM_WEBHOOK_SECRET), aiConfigured: Boolean(env.AI) } }, 200, request);
+    }
+
     if (request.method === "POST" && url.pathname === "/api/telegram/webhook") {
       if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
         return json({ ok: false, error: "Telegram Preview secrets are not configured." }, 503, request);
