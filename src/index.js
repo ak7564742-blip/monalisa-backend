@@ -62,7 +62,7 @@ export default {
 
       let reply;
       if (message === "/start" || message.startsWith("/start ")) {
-        reply = "হ্যালো! আমি MONALISA। এখানে আমাকে মেসেজ করতে পারো।";
+        reply = "Hello! I’m MONALISA. You can message me here in English or Bengali.";
       } else {
         try {
           const result = await env.AI.run(MODEL, {
