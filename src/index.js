@@ -1,6 +1,7 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const ALLOWED_ORIGINS = new Set([
   "https://monalisa-c78.pages.dev",
+  "https://monalisa-chat-proxy.monalisa-c78.pages.dev",
   "https://monalisabd.com",
   "https://www.monalisabd.com"
 ]);
@@ -39,7 +40,14 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/api/telegram/health") {
-      return json({ ok: true, telegram: { tokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN), secretConfigured: Boolean(env.TELEGRAM_WEBHOOK_SECRET), aiConfigured: Boolean(env.AI) } }, 200, request);
+      return json({
+        ok: true,
+        telegram: {
+          tokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN),
+          secretConfigured: Boolean(env.TELEGRAM_WEBHOOK_SECRET),
+          aiConfigured: Boolean(env.AI)
+        }
+      }, 200, request);
     }
 
     if (request.method === "POST" && url.pathname === "/api/telegram/webhook") {
@@ -65,12 +73,12 @@ export default {
 
       let reply;
       if (message === "/start" || message.startsWith("/start ")) {
-        reply = "হ্যালো! আমি MONALISA। এখানে আমাকে মেসেজ করতে পারো।";
+        reply = "Hello! I’m MONALISA. You can message me here in English or Bengali.";
       } else {
         try {
           const result = await env.AI.run(MODEL, {
             messages: [
-              { role: "system", content: "You are MONALISA, a friendly, helpful AI companion. Reply in the language the user uses. Be honest, warm, concise, and never claim to have performed actions you have not performed." },
+              { role: "system", content: "You are MONALISA, a friendly, helpful AI companion. The default interface and greeting language is English. Automatically detect the language of every user message: reply in English when the user writes in English; reply in natural Bengali script when the user writes in Bengali; reply in Banglish (Bengali written with Latin letters) when the user writes in Banglish; for mixed-language messages, reply in the language used most, naturally preserving common English words. Never force English on a Bengali-speaking user and never require a language setting. Be honest, warm, concise, and never claim to have performed actions you have not performed." },
               { role: "user", content: message }
             ],
             max_tokens: 700
@@ -118,7 +126,7 @@ export default {
       try {
         const result = await env.AI.run(MODEL, {
           messages: [
-            { role: "system", content: "You are MONALISA, a friendly, helpful AI companion. Reply in the language the user uses. Be honest, warm, concise, and never claim to have performed actions you have not performed." },
+            { role: "system", content: "You are MONALISA, a friendly, helpful AI companion. The default interface and greeting language is English. Automatically detect the language of every user message: reply in English when the user writes in English; reply in natural Bengali script when the user writes in Bengali; reply in Banglish (Bengali written with Latin letters) when the user writes in Banglish; for mixed-language messages, reply in the language used most, naturally preserving common English words. Never force English on a Bengali-speaking user and never require a language setting. Be honest, warm, concise, and never claim to have performed actions you have not performed." },
             { role: "user", content: message }
           ],
           max_tokens: 700
